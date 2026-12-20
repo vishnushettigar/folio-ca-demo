@@ -66,6 +66,30 @@ Please return findings ordered by severity. For each finding include a requireme
 
 **IN05** Later connectors prioritize supported read-only APIs and exports. Target tax portals, authorized mail folders, payroll, banks, depositories, mutual funds and selected Indian and foreign brokers. Evaluate each provider's access terms and available permissions before implementation. Use visible user-assisted browser sessions where permitted. Pause for login, OTP, CAPTCHA and consent. Never bypass challenges or store OTPs. Provide manual import, cancellation, session revocation, bounded retries, last successful sync and coverage gaps. A successful login alone is insufficient evidence of a complete sync.
 
+## Client intake and custom document workflow
+
+**ON01 · Engagement.** Start from New client or roll forward a prior case. Collect legal identity, masked PAN display, assessment year, contact channel, engagement scope and consent record. Verify taxpayer identity before attaching any portal data. Detect duplicate client-year pairs and offer resume. Keep onboarding resumable. A client-provided portal password is never a case field, comment, document request or agent input.
+
+**ON02 · Access.** Offer taxpayer-assisted official sign-in, permitted delegation or manual export. Keep credentials and challenges on the provider surface. For each service record authorization type, evidence, scope, expiry and last check. A CA assignment for one form cannot unlock unrelated records. If assignment is insufficient, pause that source and offer taxpayer export. Revocation stops pending downloads. Review the [official My CA service](https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/my-chartered-accountantca) and provider-specific terms before enabling an integration.
+
+**ON03 · Discovery.** Inventory prefill, prior return, AIS/TIS and 26AS separately by provider and period. Compare detected employers, accounts and securities with taxpayer declarations. Suggest additional sources for payroll, banks, brokers, equity plans and foreign assets. Show why each is needed. Require separate access for each provider. Support one-click run of authorized sources with independent progress, cancellation, retries and partial success. Never request every portal credential up front.
+
+**ON04 · Collection.** For every expected record offer fetch when supported, add file, link existing evidence, request from taxpayer or mark inapplicable with rationale. Request drafts list only missing items, exact periods and secure transfer instructions. Confirm channel, recipient and content before sending. Allow additional evidence even without a matching checklist item. Distinguish source access, records received, extraction, completeness and professional verification.
+
+**ON05 · Unknown layouts.** Accept PDF, scan, workbook, CSV or JSON through the isolated import pipeline. Classify the document and propose a target schema. Show original page or cell beside extracted value, type, locale, sign, currency, date basis, confidence and warnings. The CA may change document class, header row, column assignments, date interpretation, units, split/merge rules or individual cells. Provide manual entry linked to the original if parsing fails. Keep unsupported categories as unclassified evidence until a reviewed schema exists.
+
+**ON06 · Normalization.** The agent proposes mappings to a versioned internal schema. A deterministic validator enforces types and reconciles source totals before approval. For a vesting report map release date to event date, award ID to grant reference and units vested to share quantity. Preserve original labels, raw amounts, provenance and unmapped fields. Never infer cost basis or payroll inclusion from quantity. Preview every output row, rejected row and potential duplicate. Reusable templates require explicit approval and a matching provider/layout fingerprint. Schema drift forces review.
+
+**ON07 · Handoff.** Commit approved observations to the same ledger used by automatic imports. Reconcile duplicates across manual and automated paths. Refresh the checklist only after ownership, period, completeness and evidence checks. Show what remains missing and allow the reviewer to enter the case with unresolved tasks. Final export stays blocked under UX09 and TX05.
+
+| Test | Acceptance condition |
+| --- | --- |
+| A16 | Interrupted sign-in resumes on the correct case. No secret appears in logs, agent context or persisted drafts. |
+| A17 | Limited delegation allows only authorized services. Failed sources offer manual alternatives without losing successful downloads. |
+| A18 | A custom vesting report with ambiguous dates and headers requires confirmation. Each resulting lot links to the correct original row. |
+| A19 | Reimporting equivalent events through a connector after manual import does not double count. A changed template or wrong taxpayer is flagged. |
+| A20 | Unclassified or partial documents remain visible and cannot satisfy a mandatory checklist item solely by file name or agent confidence. |
+
 ## Computation and filing
 
 **TX01** Use deterministic decimal arithmetic with explicit rounding stages. Preserve source currency, precision, applicable conversion date, rate, authority and retrieval record. Distinguish financial year, assessment year, asset reporting window and effective date. Apply the approved year and scenario rules to each event. No model output may directly determine liability.

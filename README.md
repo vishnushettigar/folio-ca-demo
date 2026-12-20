@@ -10,6 +10,12 @@ This repository currently ships a single static browser prototype. The proposed 
 
 Download [index.html](index.html) and open the saved file in a modern desktop browser. There is no build step, server, login, API key or package installation. The same file works offline. Reloading clears all review actions for all sample clients.
 
+## Start with a new client
+
+Choose **+ New client** and confirm Nisha’s sample profile and expected sources. Pick a simulated access route. Try collecting portal exports and drafting a missing-document request. Under **Equity plan** choose **+ Add file**. Use the workbook example or download [sample-vesting.csv](sample-vesting.csv) and select it locally. Check date, award ID, quantity and units before approving. Inspect the normalized rows, save and resume intake. The intake workspace is separate from the three completed sample cases.
+
+Existing clients also have **Documents → + Custom document**. Use synthetic data only. The browser reads selected CSV files in memory. No credentials, live downloads, messages or AI parsing are involved. PDF and XLSX examples use prepared extracts.
+
 ## Five-minute CA walkthrough
 
 1. Open Arjun Sharma and select **TDS mismatch**. Locate the ₹20,000 difference in the two highlighted extracts.

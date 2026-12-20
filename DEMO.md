@@ -2,11 +2,11 @@
 
 [Home](README.md) · [Planned desktop product](SPEC.md)
 
-Baseline implementation `204c0b5`. This describes the current [index.html](index.html), including limitations. It is a usability demonstration for a CA interview.
+Original review baseline `204c0b5`, extended with a single resumable intake. This describes the current [index.html](index.html), including limitations. It is a usability demonstration for a CA interview.
 
 ## Scope and state
 
-One browser page renders the entire application. The initial reviewer is Vikram Kumar, the selected client is Arjun Sharma and the sample case is AY 2026–27, ITR-2. Priya Rao and Kabir Mehta use the same scenario with different figures. Identity labels have no authentication or access control.
+One browser page renders the entire application. The intake case is separate from the reviewed cases. The initial reviewer is Vikram Kumar, the selected client is Arjun Sharma and the sample case is AY 2026–27, ITR-2. Priya Rao and Kabir Mehta use the same scenario with different figures. Identity labels have no authentication or access control.
 
 Each client has a session-only list of completed issues and an activity log. Switching clients clears document selection and the overview filter, preserves each client's decisions and opens Overview. Reset demo with confirmation or a page reload resets every client. No local database, live portal, AI model, analytics integration or feedback server is included.
 
@@ -56,8 +56,23 @@ Start from a fresh page unless specified.
 
 ## Known gaps for the reviewer
 
-- Extracts are one-value facsimiles. There is no actual PDF viewer, OCR, spreadsheet grid, search, import or page-coordinate highlighting.
+- Extracts are one-value facsimiles. There is no actual PDF viewer, OCR, spreadsheet grid, search, general file import or page-coordinate highlighting.
 - @Agent routes supported fields into fixed reviews. Within a review the selected issue determines the proposal regardless of text. No persistent annotations, arbitrary edits or confidence estimates exist.
 - The two preverified fields cannot be challenged in this version. Approval combines applying and verifying. Rejection has no audit event. History cannot reproduce an earlier snapshot.
 - Follow-up is a message only. The sample can show Reviewed with a discrepancy outstanding. The planned release separates these states.
 - The UI is desktop-oriented. Full keyboard navigation, narrow screens, accessibility and large document sets need testing. This page is unsuitable for real records.
+
+## Intake extension
+
+New client opens a four-step dialog for Nisha Iyer. Resume intake returns to the last step until refresh. The fixed portal checklist groups prefill, AIS, TIS and Form 26AS for the walkthrough. This grouping makes no claim that one portal permission can retrieve all four. Optional sources are employer, bank, equity plan and foreign broker. Simulated sign-in, restricted delegation and manual bundles never contact providers. Requests are previews only. The intake stops before computation.
+
+Custom CSV is a real browser-only mapping exercise with simplified parsing. Use UTF-8 comma-delimited synthetic data up to 100,000 bytes with 3–20 distinct headers and 1–100 data rows. Select ISO date, description and numeric value. Choose a type and unit. The preview preserves original rows and emits normalized rows with a source row index. Header matching is heuristic. PDF and workbook samples are prepared arrays. Approval attaches evidence without altering return totals. Case-specific records are discarded on reload. No actual taxpayer identity, account, completeness or tax checks run.
+
+| ID | Steps | Expected result |
+| --- | --- | --- |
+| D11 | New client, default sources, taxpayer-assisted route, confirm portal sample | Four of eight records collected. Inspect shows unverified samples. |
+| D12 | Choose delegated access and check portal actions | Manual sample exports available. No portal password field. |
+| D13 | Add sample vesting CSV under Equity plan and approve | Two share rows, one checklist item collected. Removing reopens it. |
+| D14 | Submit invalid date then a valid prior-year bank record | Invalid mapping blocked. Prior-year evidence attached without completing the item. |
+| D15 | Save and resume, then refresh | Progress survives close only. Draft request never sends anything. |
+| D16 | Add custom evidence in Arjun's Documents, then open Priya's | Arjun's evidence absent. No financial totals change. |
