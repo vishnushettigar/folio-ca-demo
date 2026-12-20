@@ -1,78 +1,38 @@
-# Folio browser prototype specification
+# Folio v0.2 browser prototype
 
-[Home](README.md) · [Planned desktop product](SPEC.md)
+[Home](README.md) · [Planned product](SPEC.md)
 
-Original review baseline `204c0b5`, extended with a single resumable intake. This describes the current [index.html](index.html), including limitations. It is a usability demonstration for a CA interview.
-
-## Scope and state
-
-One browser page renders the entire application. The intake case is separate from the reviewed cases. The initial reviewer is Vikram Kumar, the selected client is Arjun Sharma and the sample case is AY 2026–27, ITR-2. Priya Rao and Kabir Mehta use the same scenario with different figures. Identity labels have no authentication or access control.
-
-Each client has a session-only list of completed issues and an activity log. Switching clients clears document selection and the overview filter, preserves each client's decisions and opens Overview. Reset demo with confirmation or a page reload resets every client. No local database, live portal, AI model, analytics integration or feedback server is included.
-
-## Views and actions
-
-| View | Observable behavior |
-| --- | --- |
-| Clients | Opens a chooser with pending counts. Recent clients are also available in the sidebar. |
-| Overview | Shows gross income, separate TDS credit, proportional income bar, five financial rows, source counts and a review-only filter. Selecting a row opens an extract or issue. |
-| Documents | Lists eight prepared extracts with page labels. Each can be viewed individually or selected for comparison. |
-| Compare | Toggles extracts independently. Selected cards wrap to available width. Compare TDS records selects Form 16 Part A and Form 26AS. |
-| Review queue | Lists unresolved scenarios. The assistant matches a few keywords or offers a scenario chooser. |
-| Review summary | Counts preverified and approved fields. Shows pending reviews or a reminder about employer follow-up. |
-| Activity | Shows session decisions newest first plus two seeded entries. Selecting an event opens the current issue state. |
-| Feedback | Downloads folio-feedback.txt containing the active tab and typed notes. The reviewer shares it separately. |
-
-## Fixture contract
-
-All amounts below are rupees for Arjun. Gross income is the sum of the first four draft fields. TDS is displayed separately. No tax liability is computed.
-
-| Field | Initial value | Sample evidence | Scripted approval |
-| --- | ---: | --- | --- |
-| Salary | 45,00,000 | Form 16 Part B p.2 | Preverified |
-| Capital gains | 6,82,500 | Broker gains p.4 | Preverified |
-| Interest | 85,000 | Certificate p.1 and AIS p.6 showing 72,000 | Retain certificate value and record difference |
-| Foreign dividends | 42,300 | Dividend statement p.3 and US broker ledger p.8 | Keep one entry |
-| TDS credit | 11,20,000 | Form 16 Part A p.1 and Form 26AS p.2 showing 11,00,000 | Set credit to 11,00,000 and mention employer follow-up |
-
-The examples test interface behavior. They do not establish which record should prevail in a real return.
+Public synthetic browser demo. Everything runs in memory. Reload to reset. No authentication, server-side storage, live agents, portal integration, real OCR, return computation or filing. Do not use identifiable data. The historical AY 2026–27 examples illustrate workflows only.
 
 ## Manual regression checks
 
-Start from a fresh page unless specified.
+Start with a fresh page for each group. The practice queue includes three sample review cases at different stages and one optional intake. Search and filter apply to the list. Totals cover the three review cases.
 
-| ID | Steps | Expected result |
+| ID | Action | Expected result |
 | --- | --- | --- |
-| D01 | Load Overview and toggle Needs review | Gross ₹53,09,800, credit ₹11,20,000, five rows reduced to three pending rows |
-| D02 | Open TDS mismatch, suggest a fix and reject | Proposal closes back to evidence. Credit, outstanding count and history are unchanged. |
-| D03 | Approve the TDS suggestion | Credit drops by ₹20,000, gross stays fixed, two pending issues remain and Activity records approval. |
-| D04 | After D03 switch to Priya and back | Priya has three pending issues. Arjun retains two. |
-| D05 | Open the approval in Activity and reopen | Original credit returns. A reversal appears above the approval. |
-| D06 | Select certificate and AIS, compare and use @Agent on interest | Both extracts appear. The interest issue opens. Approval keeps ₹85,000. |
-| D07 | Type “foreign dividends” in the overview assistant and use the arrow | Dividend proposal appears. Approval leaves gross unchanged. |
-| D08 | Resolve all three scenarios and open Review summary | Five verified fields and an employer follow-up reminder. No filing action. |
-| D09 | Download synthetic feedback, reload | File contains tab and notes. Review state resets. |
-| D10 | Open locally without internet and resize below 980 CSS pixels | Icons still render. Navigation moves above content and the assistant stacks below the table. |
+| D01 | Filter by Follow-up, In review, Reviewed | Arjun, Priya and Kabir respectively. Search narrows the current filter. |
+| D02 | Open Arjun → Needs review | Three pending fields. Income subtotal ₹53,09,800 and separate draft TDS ₹11,20,000. |
+| D03 | Open TDS mismatch, inspect highlighted evidence, suggest and reject | Form 16 and 26AS differ by ₹20,000. Draft stays unchanged. |
+| D04 | Suggest again and apply | Credit ₹11,00,000. Verification still required. |
+| D05 | Verify against evidence | Two open fields plus employer follow-up. No change to income subtotal. |
+| D06 | Record sample confirmation | Employer task closes independently and Activity records the action. |
+| D07 | Review interest and dividends | Retain ₹85,000 with AIS difference. Match one ₹42,300 dividend with USD 500 gross, USD 50 withholding and synthetic FX information. No monetary change. |
+| D08 | Record decisions and verify | Reviewed only when all three verified and employer confirmation recorded. |
+| D09 | Activity → TDS event → Reopen & undo | Original credit and employer follow-up restored. History retained. |
+| D10 | Select certificate and AIS in Documents, compare, use @Agent and submit a note | Scoped note visible on reopening the interest issue. Proposals are scripted. |
+| D11 | New client → default sources → taxpayer-assisted route → confirm portal sample | Four of eight expected extracts collected. No credentials requested. |
+| D12 | Choose delegated access | Portal bundle falls back to sample exports. No permission implied. |
+| D13 | Equity plan → Add file → workbook sample → approve mapping | Two vesting rows. Open working paper to inspect 12 and 10 shares and verify the source. |
+| D14 | Taxpayer view → provide a missing bank sample | Bank amount appears in the working paper. Compare against collected portal evidence. No external message. |
+| D15 | Remove a custom source | Checklist reopens and verification resets. Save and resume preserves remaining progress until reload. |
+| D16 | Import sample-interest.csv into Arjun's Documents | Choose Day first. Values normalize to 120000.50 and -1200.50. Confirm record is absent from Priya. |
+| D17 | Import 31/02/2025 or malformed groups | Mapping blocked. Valid prior-year input stays additional evidence. |
+| D18 | Download feedback | Local text file only. Reviewer shares separately. |
 
-## Known gaps for the reviewer
+## Limits
 
-- Extracts are one-value facsimiles. There is no actual PDF viewer, OCR, spreadsheet grid, search, general file import or page-coordinate highlighting.
-- @Agent routes supported fields into fixed reviews. Within a review the selected issue determines the proposal regardless of text. No persistent annotations, arbitrary edits or confidence estimates exist.
-- The two preverified fields cannot be challenged in this version. Approval combines applying and verifying. Rejection has no audit event. History cannot reproduce an earlier snapshot.
-- Follow-up is a message only. The sample can show Reviewed with a discrepancy outstanding. The planned release separates these states.
-- The UI is desktop-oriented. Full keyboard navigation, narrow screens, accessibility and large document sets need testing. This page is unsuitable for real records.
-
-## Intake extension
-
-New client opens a four-step dialog for Nisha Iyer. Resume intake returns to the last step until refresh. The fixed portal checklist groups prefill, AIS, TIS and Form 26AS for the walkthrough. This grouping makes no claim that one portal permission can retrieve all four. Optional sources are employer, bank, equity plan and foreign broker. Simulated sign-in, restricted delegation and manual bundles never contact providers. Requests are previews only. The intake stops before computation.
-
-Custom CSV is a real browser-only mapping exercise with simplified parsing. Use UTF-8 comma-delimited synthetic data up to 100,000 bytes with 3–20 distinct headers and 1–100 data rows. Select ISO date, description and numeric value. Choose a type and unit. The preview preserves original rows and emits normalized rows with a source row index. Header matching is heuristic. PDF and workbook samples are prepared arrays. Approval attaches evidence without altering return totals. Case-specific records are discarded on reload. No actual taxpayer identity, account, completeness or tax checks run.
-
-| ID | Steps | Expected result |
-| --- | --- | --- |
-| D11 | New client, default sources, taxpayer-assisted route, confirm portal sample | Four of eight records collected. Inspect shows unverified samples. |
-| D12 | Choose delegated access and check portal actions | Manual sample exports available. No portal password field. |
-| D13 | Add sample vesting CSV under Equity plan and approve | Two share rows, one checklist item collected. Removing reopens it. |
-| D14 | Submit invalid date then a valid prior-year bank record | Invalid mapping blocked. Prior-year evidence attached without completing the item. |
-| D15 | Save and resume, then refresh | Progress survives close only. Draft request never sends anything. |
-| D16 | Add custom evidence in Arjun's Documents, then open Priya's | Arjun's evidence absent. No financial totals change. |
+- The practice queue is illustrative. No real case management, durable comments, multi-user permissions, due-date tracking or scale benchmark.
+- The Nisha intake supports a source-level working paper with limited single-amount comparisons. It cannot generate a populated ITR. The portal bundle is simulated. The taxpayer preview runs in the same browser.
+- Standard cases use eight prepared extracts. Extra records do not alter their seeded financial totals. Reopening history displays current state. Only three scripted review topics accept notes.
+- Local CSV expects UTF-8, simple comma or semicolon headers, 3–20 unique columns and 1–100 rows up to 100 KB. Quote numbers containing the delimiter. Explicitly choose order for non-ISO dates. Only date, description and one value are mapped. No verification of ownership or complete period coverage.
+- Readiness labels are illustrative. Production controls, legal review, precision guarantees and independent validation are specified separately.

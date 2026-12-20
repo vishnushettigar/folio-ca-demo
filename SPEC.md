@@ -1,6 +1,49 @@
 # Folio desktop product specification
 
-Draft 0.1 for independent review · [Repository guide](README.md) · [Current browser behavior](DEMO.md)
+Draft v0.2 for independent review · [Repository guide](README.md) · [Current browser behavior](DEMO.md)
+
+## v0.2 decisions after independent review
+
+[Review branch](https://github.com/vishnushettigar/folio-ca-demo/blob/review/independent-review-2026-12/REVIEW.md) · [Implemented demo scope](DEMO.md)
+
+**Scope.** First deliver evidence-backed working papers that a CA can use alongside existing filing software. Start with salaried individuals and US equity awards as the first specialized module. Validate the common collection and reconciliation workflow on simpler cases too. Return generation, automated filing, hosted client exchange and broad connector coverage are separate decisions. Requirements below describe the target system across releases. The release gates control sequencing.
+
+| Review | Decision and measurable result |
+| --- | --- |
+| F-01, F-40 | Separate historical assessment years from new tax years. Qualify each release against the official utility and independent CA calculations. |
+| F-02, F-05, F-28–29 | Start with taxpayer exports, manual imports and selected local folders. Test each provider independently. Verify permission and technical feasibility before promising synchronization. |
+| F-03–06 | Recruit a practising CA to own treatment decisions. Test willingness to pay for working papers. Require professional liability, engagement and privacy review before a live pilot. |
+| F-20–27 | Add locale-aware imports, field-specific discussions, independent verification, visible follow-ups and a practice queue. Treat a matched value as a reconciliation decision. |
+| F-33–39 | Benchmark packaging on Windows and macOS. Separate observed data from accepted facts. Enforce case boundaries before retrieval. |
+| F-41–45 | Require residency determination, opening balances, award lots, source-backed FX, loss histories and applicable reporting windows before enabling dependent calculations. |
+| F-46–47, F-60–61 | Start with one orchestrator, typed operations and no approval capabilities. Isolate case storage and sanitize diagnostics. |
+
+**Uncommitted choices.** No assumed launch season, automatic access to tax or financial portals, immediate ERI application, guaranteed third-party schedule import, hosted relay, language rewrite or fixed subscription price. Verify these with evidence before committing. A partial working paper must remain clearly labelled when filing is unsupported.
+
+### Additional release requirements
+
+**YR01 · Period identity.** Persist jurisdiction, governing Act, period kind, start/end dates, display label, reporting windows, form ID, schema and rule pack as distinct fields. AY 2026–27 covers FY 2025–26 under the 1961 Act. Tax Year 2026–27 covers income from 1 April 2026 under the 2025 Act. Never join by display year alone. Follow the [Department transition FAQ](https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/objective-and-scope-new-act-faq). Earlier form and schedule names below are reference examples. Require approved year-specific equivalents. Cross-year carry-forward imports retain source regime, evidence and reviewed conversion rules. Unsupported mappings stop dependent computation.
+
+**UX10 · Practice queue.** Surface client, period, assignee, due date, separate open field and follow-up counts, blocker and next action. Search, sort and filter by owner, missing records, overdue tasks and status. Count completed cases only when no mandatory tasks remain. Distinguish collected evidence, applied decisions, verified fields and finalized versions. A correction cannot close an employer request. Closure records actor, reason, time and evidence. Reopening invalidates readiness.
+
+**UX11 · Decision semantics.** Present monetary changes with a delta and affected totals. For unchanged amounts require a disposition such as matched duplicate or retained certificate. Preserve notes on the issue and revision. Verification remains independent. Show foreign gross, withholding and net, original currency, rate, date, source, precision and converted values separately. Label partial aggregates with their actual scope.
+
+**IN06 · Locale contract.** Preserve raw text. Detect delimiters outside quoted strings, handle UTF-8 BOM, Indian and international thousands groups, negative parentheses and explicit date ordering. Show the selected convention before conversion. Reject ambiguous dates until confirmed, malformed groups, impossible dates and inconsistent widths. Test against exact decimal strings. No silent sign, currency or rounding changes.
+
+**AR06 · Observation → fact → event.** A fact links one or more observations, owner, period, normalized value, unit, reviewer and conflict disposition. Multiple reports of one dividend yield one fact with multiple evidence links. A fact can feed multiple financial events. Superseding it invalidates dependent events, calculations and approvals. Separate case stores and scoped keys are the preferred design. Never search across clients to answer an agent request. A minimal practice index holds authorized routing metadata only.
+
+**AR07 · Agent boundary.** A single orchestrator can classify, suggest mappings, reconcile and explain selected evidence. Validate each typed result deterministically. Missing evidence requires a question or abstention. Keep document content separate from control instructions. Measure unsupported assertions, rejected suggestions, corrections, cost and latency by provider. Rule discovery produces a review packet. Any generated code stays isolated until the RU02 release process completes.
+
+### Pre-build experiments
+
+| Experiment | Decision gate |
+| --- | --- |
+| CA interviews | Observe 5–8 CAs on acquisition, reconciliation and handoff. Seek three paid pilot commitments before scaling. |
+| Extraction | Use about 40 synthetic or approved de-identified documents across providers. Report accuracy by field and layout, abstention, cost and time. Target 98% accuracy with full coverage reporting and zero unreviewed erroneous commits. |
+| Foreign asset reconstruction | Reproduce a CA's peak and closing values from one broker history. Identify missing statements and rate evidence explicitly. |
+| Interoperability | Import five independently prepared, supported historical cases into the official utility. Compare totals and schedules against CA expectations and utility results. Resolve all differences. Test third-party handoff separately. |
+| Desktop packaging | Compare worker and embedded runtime designs on representative Windows and macOS hardware. Measure signed install, offline OCR, recovery and update rollback. |
+| Provider access | Record exact operations, consent requirements, sandbox results, revocation and manual fallback per provider. Decide separately on ERI feasibility. |
 
 ## Review brief
 
@@ -18,7 +61,7 @@ Please return findings ordered by severity. For each finding include a requireme
 
 **P01** A CA can gather a client's financial records, compare arbitrary evidence, explain each return amount, request changes from an agent in context, verify the result and export a reviewed draft. All essential review, calculation and export tasks work with the network disabled after installation of the relevant rules and models.
 
-**P02** Begin with one reviewer on one workstation, multiple isolated client cases and one supported year. Proposed reference cohort is resident and ordinarily resident individuals eligible for ITR-2 for AY 2026–27 with salary, bank interest, selected listed investments and US employer equity. Confirm form eligibility, residence, applicable dates and supported scenarios for each case. Model jointly held assets, multiple employments and prior-year lots explicitly or block unsupported cases. No silent zeroes.
+**P02** Begin with one reviewer on one workstation, multiple isolated client cases and one explicitly qualified period per release. Proposed historical reference cohort is resident and ordinarily resident individuals eligible for ITR-2 for AY 2026–27 with salary, bank interest, selected listed investments and US employer equity. Confirm form eligibility, residence, applicable dates and supported scenarios for each case. Model jointly held assets, multiple employments and prior-year lots explicitly or block unsupported cases. No silent zeroes.
 
 **P03** The first usable increment is document reconciliation. A later gated release adds validated return JSON. Business or professional income, complex treaty positions, additional forms, unattended submission, automatic e-verification and multi-office synchronization are outside the initial filing scope. Detect unsupported cases early, explain the gap and permit a clearly labelled working-paper export for specialist review.
 
@@ -102,7 +145,7 @@ Please return findings ordered by severity. For each finding include a requireme
 
 **TX05** Produce working papers, evidence index, unresolved-item report, regime comparison and a versioned return preview. Validate against the exact official schema, published business validations, cross-schedule totals and independent golden cases. Link errors to fields and sources. Permit final JSON only for a supported case with all mandatory checks passing, required reviews completed and no blocking issues. A schema pass alone cannot establish correctness.
 
-**TX06** Initial handoff is reviewed JSON for user-controlled official upload. Capture the file digest, version and export time. Later direct filing depends on confirmed authorization, applicable ERI arrangements, taxpayer consent and integration testing. Require preview and explicit approval immediately before transmission. After a timeout reconcile status before retrying. Keep credentials and verification with the authorized user.
+**TX06** Initial filing-stage handoff is reviewed JSON for user-controlled official upload. Capture the file digest, version and export time. Later direct filing depends on confirmed authorization, applicable ERI arrangements, taxpayer consent and integration testing. Require preview and explicit approval immediately before transmission. After a timeout reconcile status before retrying. Keep credentials and verification with the authorized user.
 
 ## Data model and implementation boundaries
 
@@ -167,7 +210,8 @@ Please return findings ordered by severity. For each finding include a requireme
 | V0 · Current | Public synthetic desktop UI | Run the [demo checks](DEMO.md#manual-regression-checks) and gather CA observations |
 | V1 · Local evidence review | Case vault, selected imports, coverage, comparison, exact evidence links, manual edits, history, backup | Reconcile a complete sample pack offline, recover it and pass privacy checks |
 | V2 · Assisted review | Scoped comments, local agent proposals, bulk review, change previews, reversals | Demonstrate safe handling of wrong suggestions, malicious content and stale revisions |
-| V3 · Tax preparation | One approved year and cohort, equity ledger, deterministic engine, rule packs, validation, reviewed JSON | Independent CA sign-off and official utility comparison for every supported fixture |
+| V3a · Equity working papers | Lot ledger, payroll cross-check, dividends, foreign asset and rate evidence, PDF/XLSX outputs | CA reproduces approved sample totals and can trace every figure. Unsupported fields remain flagged. |
+| V3b · Return preparation | One qualified period and cohort, deterministic engine, rule packs, validation, reviewed JSON | Independent CA sign-off and official utility comparison for every supported fixture |
 | V4 · Collection and maintenance | Selected provider connectors and automated regulatory monitoring | Provider-by-provider access review, reliable fallback and controlled rule releases |
 | V5 · Optional expansion | Team review, client portal, ChatGPT integration, more years or direct filing | Separate authorization, threat model and acceptance suite for each integration |
 
@@ -194,6 +238,18 @@ Use synthetic or explicitly approved de-identified fixtures. Record input manife
 | A13 | Attempt an export with a blocker, then export a reviewed fixture | First blocked with navigable reasons. Second produces a validated file with a recorded digest and no submission status |
 | A14 | Operate using keyboard only and at 200% zoom | All essential tasks reachable, focus returns correctly, warnings understandable without color |
 | A15 | Connector session expires halfway through a paginated report | Partial coverage displayed, user can reauthenticate or import manually, no duplication after retry |
+
+### v0.2 acceptance additions
+
+| ID | Scenario | Required outcome |
+| --- | --- | --- |
+| A21 | Open AY and Tax Year cases both labelled 2026–27 | Distinct rule packs and reporting dates. Wrong form blocked. |
+| A22 | Accept TDS correction, verify, close and reopen employer issue | Four distinct events with correct queue counts. Reopening blocks finalization. |
+| A23 | Import semicolon CSV with (1,20,000.50), ambiguous dates and bad grouping | Explicit order required. Exact negative value preserved. Invalid rows quarantined. |
+| A24 | Match two dividend observations, then supersede one | One fact, traceable FX and withholding. Dependent approvals stale. |
+| A25 | Collect a custom statement via intake | Evidence appears in the working paper without re-entry. Removing evidence reopens dependent checks. |
+| A26 | Search and filter 500 synthetic cases | No unauthorized records. p95 below 500 ms on reference hardware. |
+| A27 | Retain the same value and ask the agent to verify it | Disposition recorded without a monetary delta. Only reviewer can verify. |
 
 **Proposed usability targets.** Interview at least five practising CAs using a synthetic case. Ask them to locate the TDS discrepancy, explain the evidence, correct and reverse it, identify missing records and assess readiness without coaching. Target four of five completing the discrepancy task within three minutes and all five distinguishing approval from filing. Record confusion and workarounds. These are targets, not observed results.
 

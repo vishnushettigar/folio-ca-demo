@@ -12,25 +12,21 @@ const pill=(t,c='')=>`<span class="pill ${c}">${t}</span>`,avatar=i=>`<span clas
 function go(i){page=i;modal.close();render()}
 function change(i){client=i;selected=[];filter=false;go(0)}
 function render(){
-s=states[client];src=[4500000,682500,85000,42300,1120000,1100000,72000,42300].map((x,i)=>x+client*[320000,55000,4500,1200,50000,50000,4500,1200][i]);v=src.slice(0,5);if(s.done.includes(0))v[4]=src[5];total=v.slice(0,4).reduce((a,b)=>a+b);openTasks=[0,1,2].filter(i=>!s.done.includes(i))
-nav.innerHTML='<div class=logo><i></i>Folio</div><div class=label>Workspace</div>'+(intake.started?resume():addBtn())+btn(ic('users')+'Clients','listClients()')+tabs.map((t,i)=>btn(ic(['layout-dashboard','files','columns-2','list-checks','history'][i])+t,'go('+i+')',page===i?'on':'')).join('')+'<div class=label>Recent clients</div>'+clients.map((x,i)=>btn(avatar(i)+x,'change('+i+')',client===i?'on':'')).join('')+'<div class=push></div>'+btn(ic('message-square')+'Feedback','feedback()')+btn(ic('rotate-ccw')+'Reset demo','resetDemo()')+'<div class="profile row line" style="margin:15px 9px 0"><span class=avatar>VK</span><div>Vikram Kumar<br><small>CA · Reviewer</small></div></div>'
-app.innerHTML=`<header><div class=row>${btn('Clients','listClients()')}${ic('chevron-right')}${clients[client]}</div><div class=row>${pill('Synthetic demo','grey')}${intake.started?btn('Resume intake','onboard()','primary'):addBtn()}${btn(ic('message-square')+'Feedback','feedback()','white')}</div></header><article><div class=between><div><div class=row><h1>${clients[client]}</h1>${openTasks.length?pill('In review','warn'):pill('Reviewed')}</div><p>AY 2026–27 &nbsp; · &nbsp; ITR-2 &nbsp; · &nbsp; Individual</p></div><div class=row>${btn(ic('columns-2')+'Compare','go(2)','white')}${btn('Review summary '+ic('arrow-right'),'summary()','primary')}</div></div><div class=tabs>${tabs.map((x,i)=>btn(x+(i===3?' ('+openTasks.length+')':''),'go('+i+')',page===i?'on':'')).join('')}</div>${[overview,docs,compare,queue,historyView][page]() }<small>Illustrative records only · Changes last until refresh · No live filing or AI</small></article>`
+s=states[client];src=[4500000,682500,85000,42300,1120000,1100000,72000,42300].map((x,i)=>x+client*[320000,55000,4500,1200,50000,50000,4500,1200][i]);v=src.slice(0,5);if(s.accepted.includes(0))v[4]=src[5];total=v.slice(0,4).reduce((a,b)=>a+b);openTasks=[0,1,2].filter(i=>!s.done.includes(i))
+nav.innerHTML='<div class=logo><i></i>Folio</div><div class=label>Workspace</div>'+(intake.started?resume():addBtn())+btn(ic('users')+'Practice queue','listClients()')+tabs.map((t,i)=>btn(ic(['layout-dashboard','files','columns-2','list-checks','history'][i])+t,'go('+i+')',page===i?'on':'')).join('')+'<div class=label>Recent clients</div>'+clients.map((x,i)=>btn(avatar(i)+x,'change('+i+')',client===i?'on':'')).join('')+'<div class=push></div>'+btn(ic('message-square')+'Feedback','feedback()')+btn(ic('rotate-ccw')+'Reset demo','resetDemo()')+'<div class="profile row line" style="margin:15px 9px 0"><span class=avatar>VK</span><div>Vikram Kumar<br><small>CA · Reviewer</small></div></div>'
+app.innerHTML=`<header><div class=row>${btn('Clients','listClients()')}${ic('chevron-right')}${clients[client]}</div><div class=row>${pill('Synthetic demo','grey')}${intake.started?btn('Resume intake','onboard()','primary'):addBtn()}${btn(ic('message-square')+'Feedback','feedback()','white')}</div></header><article><div class=between><div><div class=row><h1>${clients[client]}</h1>${pending(s)?pill('In review','warn'):pill('Reviewed')}</div><p>AY 2026–27 &nbsp; · &nbsp; ITR-2 &nbsp; · &nbsp; Individual</p></div><div class=row>${btn(ic('columns-2')+'Compare','go(2)','white')}${btn('Review summary '+ic('arrow-right'),'summary()','primary')}</div></div><div class=tabs>${tabs.map((x,i)=>btn(x+(i===3?' ('+openTasks.length+')':''),'go('+i+')',page===i?'on':'')).join('')}</div>${[overview,docs,compare,queue,historyView][page]() }<small>Illustrative records only · Changes last until refresh · No live filing or AI</small></article>`
 }
-function overview(){return `<div class=grid><div><div class="card pad"><div class=between><div><small>Gross income</small><div class=amount>${money(total)}</div></div><div style="text-align:right"><small>TDS credit</small><h2>${money(v[4])}</h2></div></div><div class=bar>${colors.map((c,i)=>'<div style="background:'+c+';flex:'+v[i]+'"></div>').join('')}</div><div class=legend>${colors.map((c,i)=>'<small><i class=dot style="background:'+c+'"></i>'+names[i]+' '+(100*v[i]/total).toFixed(1)+'%</small>').join('')}</div></div>
+function overview(){return `<div class=grid><div><div class="card pad"><div class=between><div><small>Income subtotal</small><div class=amount>${money(total)}</div></div><div style="text-align:right"><small>TDS credit</small><h2>${money(v[4])}</h2></div></div><div class=bar>${colors.map((c,i)=>'<div style="background:'+c+';flex:'+v[i]+'"></div>').join('')}</div><div class=legend>${colors.map((c,i)=>'<small><i class=dot style="background:'+c+'"></i>'+names[i]+' '+(100*v[i]/total).toFixed(1)+'%</small>').join('')}</div></div>
 <div class=card><div class="between pad"><h2>Income & credits</h2>${btn(ic('list-filter')+(filter?'Show all':'Needs review'),'filter=!filter;render()','white')}</div><div class=scroll><table><thead><tr><th>Particulars</th><th>Amount (₹)</th><th>Evidence</th><th>Status</th><th></th></tr></thead><tbody>${names.map((n,i)=>{let j=fields.indexOf(i),pending=openTasks.includes(j);return filter&&!pending?'':`<tr onclick="inspect(${i})"><td>${ic(symbols[i])}<b>${n}</b></td><td>${money(v[i])}</td><td>${j<0?'1 source':'2 sources'}</td><td>${pending?pill('Review','warn'):pill('Verified')}</td><td>›</td></tr>`}).join('')}</tbody></table></div><div class=pad><small>${ic('mouse-pointer-2')} Select a row to inspect its source and calculation.</small></div></div></div><div>${queue()}</div></div>`}
-function queue(){return `<div class=card><div class=agent><div class=between><h2>${ic('sparkles')} Review assistant</h2></div><p>Checked 8 sample extracts. ${openTasks.length?openTasks.length+' items need your review.':'All flagged items reviewed.'}</p></div>${openTasks.map(j=>btn(`<div class=between><h3>${tasks[j]}</h3>${ic('chevron-right')}</div><p>${['Form 16 and Form 26AS differ by ₹20,000.','Bank interest exceeds AIS by ₹13,000.','Confirm the dividend amount against the broker ledger.'][j]}</p>`,'review('+j+')','task')).join('')}<div style="padding:0 16px 16px">${ask()}</div></div>`}
+function queue(){return `<div class=card>${notice()}<div class=agent><div class=between><h2>${ic('sparkles')} Review assistant</h2></div><p>Checked 8 sample extracts. ${openTasks.length?openTasks.length+' items need your review.':'All financial fields reviewed.'}</p></div>${openTasks.map(j=>btn(`<div class=between><h3>${tasks[j]}</h3>${ic('chevron-right')}</div><p>${['Form 16 and Form 26AS differ by ₹20,000.','Bank interest exceeds AIS by ₹13,000.','Confirm the dividend amount against the broker ledger.'][j]}</p>`,'review('+j+')','task')).join('')}<div style="padding:0 16px 16px">${ask()}</div></div>`}
 function show(t,html){modal.innerHTML='<div class=between><h2>'+t+'</h2>'+btn(ic('x'),'modal.close()')+'</div>'+html;modal.scrollTop=0;if(!modal.open)modal.showModal()}
 function paper(i){return `<div class=paper><small>SAMPLE EXTRACT · PAGE ${pages[i]}</small><h2>${files[i]}</h2>${clients[client]}<br>FY 2025–26<br><br><div class="line between">${names[map[i]]}<mark>${money(src[i])}</mark></div>${map[i]<2?'<small>Verified sample source</small>':btn('@Agent · Review value','inspect('+map[i]+')','white')}</div>`}
 function inspect(i){let j=fields.indexOf(i);if(j>=0)return review(j);show(names[i]+' · '+money(v[i]),'<p>Draft amount taken directly from the highlighted source. Previously verified in this sample.</p><div class=papers>'+paper(i)+'</div>'+btn('Compare another document','selected=['+i+'];go(2)','white'))}
-function review(j,proposal=false){let done=s.done.includes(j);show(tasks[j],`<p>${clients[client]} · ${names[fields[j]]} · Draft ${money(v[fields[j]])}</p><div class=papers>${refs[j].map(paper).join('')}</div>${done?pill('CA verified')+' '+btn('Reopen & undo','apply('+j+',true)','white'):proposal?`<div class=box><h3>${ic('sparkles')} Proposed review · simulated</h3><p>${['Use Form 26AS for the draft credit. Preserve the ₹20,000 difference for employer follow-up.','Retain the higher bank certificate figure. Record the ₹13,000 AIS discrepancy in the review log.','Both records show the same amount. Keep one dividend entry and mark it verified.'][j]}</p><b>${money(v[fields[j]])} → ${money(src[[5,2,3][j]])}</b></div>${btn('Reject','review('+j+')','white')} ${btn('Approve & verify','apply('+j+')','primary')}`:btn(ic('sparkles')+'Suggest a fix','review('+j+',true)','primary')+ask(j)}`)}
-function submitAsk(j){let q=modal.open&&modal.querySelector('textarea')?modal.querySelector('textarea').value:app.querySelector('textarea').value;if(j<0)j=/tds|26as|credit/i.test(q)?0:/interest|bank|ais/i.test(q)?1:/foreign|dividend/i.test(q)?2:-1;if(j<0)return show('Choose a demo investigation','<p>This offline simulation supports three scripted reviews. Free-text instructions cannot change the calculation.</p>'+tasks.map((t,i)=>btn(t,'review('+i+',true)','task')).join(''));review(j,true)}
-function apply(j,undo=false){s.done=undo?s.done.filter(x=>x!==j):[...s.done,j];s.log.unshift([j,(undo?'Reopened · ':'Approved · ')+tasks[j]+' — '+['TDS '+money(undo?src[5]:src[4])+' → '+money(undo?src[4]:src[5])+'. Employer follow-up ₹20,000','Certificate retained, AIS difference ₹13,000','Broker ledger matched'][j]]);modal.close();render()}
+function submitAsk(j){let q=modal.open&&modal.querySelector('textarea')?modal.querySelector('textarea').value:app.querySelector('textarea').value;if(j<0)j=/tds|26as|credit/i.test(q)?0:/interest|bank|ais/i.test(q)?1:/foreign|dividend/i.test(q)?2:-1;if(j<0)return show('Choose a demo investigation','<p>This offline simulation supports three scripted reviews. Free-text instructions cannot change the calculation.</p>'+tasks.map((t,i)=>btn(t,'review('+i+',true)','task')).join(''));if(q.trim())s.notes[j].push(q.trim());review(j,true)}
 function docs(){return '<div class="card pad"><div class=between><h2>Source documents</h2>'+btn('+ Custom document','custom(client)','primary')+'</div>'+extras(client)+'<p>8 sample extracts · Select any two or more to compare.</p>'+files.map((f,i)=>`<div class="between line"><label><input type=checkbox ${selected.includes(i)?'checked':''} onchange="toggle(${i})"> ${ic('file-text')} ${f}</label>${btn('View extract →','show("Source document",paper('+i+'))','teal')}</div>`).join('')+btn('Compare selected ('+selected.length+')','go(2)','primary')+'</div>'}
 function toggle(i){selected=selected.includes(i)?selected.filter(x=>x!==i):[...selected,i];render()}
 function compare(){return '<div class="card pad"><h2>Compare source extracts</h2><p>Select documents to show side by side.</p><div class="row wrap">'+files.map((f,i)=>btn(f,'toggle('+i+')',selected.includes(i)?'primary':'white')).join('')+'</div><div class=papers>'+(selected.length?selected.map(paper).join(''):'Choose documents above or start with Form 16 and Form 26AS.')+'</div>'+btn('Compare TDS records','selected=[4,5];render()','white')+'</div>'}
-function historyView(){return '<div class="card pad"><h2>Review history</h2><p>Vikram Kumar · Current session, newest first</p>'+s.log.map(([j,t])=>btn(t,'review('+j+')','task')).join('')+'<div class=line>Salary and capital gains verified · Sample reviewer</div>8 sample documents imported</div>'}
-function summary(){show('Review summary',`<p>${clients[client]} · AY 2026–27</p><div class=box>Gross income · ${money(total)}<br>TDS credit · ${money(v[4])}<br>Verified fields · ${5-openTasks.length} of 5</div>${openTasks.length?queue():'All sample fields reviewed. Employer follow-up remains for the ₹20,000 TDS difference. This demo cannot file a return.'}`)}
-function listClients(){show('Clients',(intake.started?resume():addBtn())+clients.map((x,i)=>btn(avatar(i)+x+' · '+(3-states[i].done.length)+' pending','change('+i+')','task')).join(''))}
+function historyView(){return '<div class="card pad"><h2>Review history</h2><p>Vikram Kumar · Current session, newest first</p>'+s.log.map(([j,t])=>btn(t,j===3?'followup()':'review('+j+')','task')).join('')+'<div class=line>Salary and capital gains verified · Sample reviewer</div>8 sample documents imported</div>'}
 function feedback(){show('CA feedback','<p>What was hard to verify? What would you change before using this in practice? Please omit taxpayer information.</p><textarea class=box rows=5 placeholder="Your feedback…"></textarea><p>Download your notes and send the file back to the demo owner. Nothing is submitted automatically.</p>'+btn('Download feedback','downloadNotes()','primary'))}
 function downloadNotes(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([tabs[page]+'\n'+modal.querySelector('textarea').value],{type:'text/plain'}));a.download='folio-feedback.txt';a.click()}
 function resetDemo(){show('Reset all sample clients?',btn('Reset session','location.reload()','primary'))}
@@ -59,6 +55,7 @@ let intake={step:0,route:0,need:[0,1,2,3,4],got:[],requested:[],started:false},b
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const addBtn=()=>btn('+ New client','onboard()','primary'), resume=()=>btn('NI　'+intakeName+' · Intake','onboard()')
 function onboard(k=intake.step){
+ if(!modal.open)intake.fromQueue=!!document.getElementById("practice")
  intake.started=true;intake.step=k
  const a=intake,manual=a.route===2
  const heading='<div class=steps>'+['Client','Access','Collect','Review'].map((x,i)=>'<span class="'+(k===i?'here':'')+'">'+(i+1)+'　'+x+'</span>').join('')+'</div>'
@@ -69,14 +66,14 @@ function onboard(k=intake.step){
  let missing=a.need.filter(i=>!a.got.includes(i)),count=a.need.reduce((n,i)=>n+sources[i].length-1,0)
  html='<div class=between><h2>'+(k===2?'Collect documents':'Review intake')+'</h2>'+pill((count-missing.reduce((n,i)=>n+sources[i].length-1,0))+' of '+count+' expected',missing.length?'warn':'')+'</div><p>'+intakeName+' · AY 2026–27 · '+['Taxpayer-assisted','Delegated access limited','Manual exports'][a.route]+'</p>'
  if(k===3)html+='<div class=box>'+(missing.length?'Still missing · '+missing.map(i=>sources[i][0]).join(', '):'Expected sample records collected. Confirm coverage with the taxpayer.')+'<p>Collection status only. Verify the records before using them in a return.</p></div>'
- html+=a.need.map(i=>'<div class=source><div><h3>'+sources[i][0]+'</h3><p>'+sources[i].slice(1).join(' · ')+'</p>'+(a.got.includes(i)?pill('Collected'):pill(a.requested.includes(i)?'Request drafted':i===3?'No connector':'Missing','warn'))+'</div><div class="row wrap">'+(a.got.includes(i)?btn('Inspect','inspectSource('+i+')','white'):btn('Request','requestRecord('+i+')')+(i===3?'':btn((manual||i===0&&a.route===1)?'Use sample exports':'Simulate sync','collect('+i+')','white'))+btn('+ Add file','custom(3,'+i+')','teal'))+'</div></div>').join('')
- html+=extras(3)+btn('+ Custom document','custom(3)','white')
+ html+=a.need.map(i=>'<div class=source><div><h3>'+sources[i][0]+'</h3><p>'+sources[i].slice(1).join(' · ')+'</p>'+(a.got.includes(i)?pill('Collected'):pill(a.requested.includes(i)?'Request drafted':i===3?'No connector':'Missing','warn'))+'</div><div class="row wrap">'+(a.got.includes(i)?btn('Inspect','inspectSource('+i+')','white'):btn('Request','requestRecord('+i+')')+(i===3?'':btn((manual||i===0&&a.route===1)?'Use sample exports':'Simulate access','collect('+i+')','white'))+btn('+ Add file','custom(3,'+i+')','teal'))+'</div></div>').join('')
+ html+='<div class=source>'+btn('Taxpayer view','taxpayer()','white')+btn('Open working paper','workpaper()','primary')+'</div>'+extras(3)+btn('+ Custom document','custom(3)','white')
  }
  show('Client intake · '+intakeName,heading+html+'<div class="between box">'+(k?btn('← Back','onboard('+(k-1)+')'):btn('Save & close','finishIntake()'))+btn(['Continue →','Continue to collection →','Review intake →','Save & close'][k],k===3?'finishIntake()':'onboard('+(k+1)+')','primary')+'</div>')
- render()
+ if(!intake.fromQueue)render();else practiceRows()
 }
 function toggleNeed(i){let a=intake;a.need=a.need.includes(i)?a.need.filter(x=>x!==i):[...a.need,i].sort();onboard(0)}
-function finishIntake(){modal.close();render()}
+function finishIntake(){listClients()}
 function collect(i){
  show('Confirm sample collection','<p>'+intakeName+' · '+sources[i][0]+'</p><div class=box>'+sources[i].slice(1).join('<br>')+'</div><p>'+(intake.route===2||i===0&&intake.route===1?'Simulate a bundle of exports supplied by the taxpayer.':'Simulate the account owner approving access and providing these records. No service will be contacted.')+'</p>'+btn('Cancel','onboard()','white')+btn('Confirm sample records','intake.got.push('+i+');onboard()','primary'))
 }
@@ -90,7 +87,7 @@ function requestRecord(i){
 }
 function extras(o){return bucket[o].length?'<div class=box><h3>Custom records</h3>'+bucket[o].map((x,i)=>btn(ic('file-text')+esc(x.name)+' · '+x.rows.length+' normalized rows','viewExtra('+o+','+i+')','task')).join('')+'</div>':''}
 function viewExtra(o,i){let x=bucket[o][i];show('Mapped record · '+esc(x.name),'<p>'+ (clients[o]||intakeName)+' · Mapping approved · Tax treatment unverified</p><div class=scroll><pre>'+esc(JSON.stringify(x.rows,null,2))+'</pre></div><details><summary>Original rows</summary><pre>'+esc(JSON.stringify(x.raw,null,2))+'</pre></details>'+btn('Back',o===3?'onboard()':'modal.close()','white')+btn('Remove record','removeExtra('+o+','+i+')'))}
-function removeExtra(o,i){let [x]=bucket[o].splice(i,1);if(o===3){intake.got=intake.got.filter(t=>t!==x.target);onboard()}else go(1)}
+function removeExtra(o,i){let [x]=bucket[o].splice(i,1);if(o===3){verifiedSources.delete(x.target);intake.got=intake.got.filter(t=>t!==x.target);onboard()}else go(1)}
 function custom(o,t=-1){
  owner=o;target=t;seq++
  show('Add a custom document','<p>'+(clients[o]||intakeName)+' · '+(t===-1?'Additional evidence':sources[t].slice(1).join(' · '))+'</p><div class=box><h3>Choose a synthetic CSV</h3><p>Local browser preview only. Use fictional data. No upload, no storage after refresh. UTF-8, up to 100 rows and 100 KB.</p><input style="max-width:100%" type=file accept=".csv" onchange="readCSV(this.files[0])"><p id=err role=alert></p></div><h3>Or try a prepared extract</h3><p>PDF and workbook parsing are simulated. See how the agent would map different layouts.</p>'+['Equity vesting report.xlsx','Bank certificate.pdf','Dividend history.csv','Salary certificate.pdf'].map((n,i)=>btn(ic('file-text')+n,'sample('+i+')','task')).join('')+btn('Cancel',o===3?'onboard()':'modal.close()','white'))
@@ -107,10 +104,10 @@ async function readCSV(f){
  if(!/\.csv$/i.test(f.name)||f.size>100000)throw Error('Choose a CSV up to 100 KB.')
  let text=(await f.text()).trim(),data=[],row=[],cell='',quoted=false
  if(token!==seq||!err.isConnected||!modal.open)return
- for(let i=0;i<=text.length;i++){
+ let delim=text.split(/\r?\n/)[0].includes(';')?';':',';for(let i=0;i<=text.length;i++){
  let c=text[i]??'\n'
  if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted}
- else if(!quoted&&[',','\n','\r'].includes(c)){row.push(cell.trim());cell='';if(c!==','){if(row.some(Boolean))data.push(row);row=[]}}
+ else if(!quoted&&[delim,'\n','\r'].includes(c)){row.push(cell.trim());cell='';if(c!==delim){if(row.some(Boolean))data.push(row);row=[]}}
  else cell+=c
  }
  if(quoted||data.length<2||data.length>101||data[0].length>20||data[0].length<3||data.some(r=>r.length!==data[0].length)||data[0].some(x=>!x)||new Set(data[0]).size!==data[0].length)throw Error('Use 3–20 unique headers and 1–100 equal-width rows. Include date, description and value.')
@@ -123,14 +120,14 @@ function mapping(){
  if(type<0)type=4
  cols=[/date|posted|when/i,/award|description|issuer|name|employer|bank|detail/i,/amount|value|gross|units|interest|salary/i].map((r,i)=>{let j=h.findIndex(c=>r.test(c));return j<0?i:j})
  let select=(id,label,items,d)=>'<label><small>'+label+'</small><br><select id="'+id+'" onchange="previewRows()">'+items.map((x,i)=>'<option value="'+i+'" '+(i===d?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>'
- show('Check suggested mapping','<p>'+esc(filename)+' · '+(clients[owner]||intakeName)+' · Header-based suggestions</p><div class="scroll box"><table><tbody>'+raw.slice(0,4).map(row=>'<tr>'+row.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><div class="row wrap">'+['Date','Description / ID','Value'].map((label,i)=>select('c'+i,label,h,cols[i])).join('')+select('kind','Record type',types,type)+select('unit','Unit',units,/USD/i.test(str)?2:type===0?0:1)+'</div><div id=normalized></div>'+btn('Choose another','custom(owner,target)','white')+btn('Approve mapping','approveMap()','primary'))
+ show('Check suggested mapping','<p>'+esc(filename)+' · '+(clients[owner]||intakeName)+' · Header-based suggestions</p><div class="scroll box"><table><tbody>'+raw.slice(0,4).map(row=>'<tr>'+row.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><div class="row wrap">'+['Date','Description / ID','Value'].map((label,i)=>select('c'+i,label,h,cols[i])).join('')+select('dateOrder','Date order',['ISO only','Day first','Month first'],0)+select('kind','Record type',types,type)+select('unit','Unit',units,/USD/i.test(str)?2:type===0?0:1)+'</div><div id=normalized></div>'+btn('Choose another','custom(owner,target)','white')+btn('Approve mapping','approveMap()','primary'))
  previewRows()
 }
 function previewRows(){
  let [a,b,c,k,u]=['c0','c1','c2','kind','unit'].map(id=>+document.getElementById(id).value),out=document.getElementById('normalized')
- let rows=raw.slice(1).map((r,i)=>({sourceRow:i+2,date:r[a],description:r[b],type:types[k],value:r[c].replace(/,/g,''),unit:units[u]}))
- let invalid=rows.find(r=>!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!Number.isFinite(Date.parse(r.date))||new Date(r.date).toISOString().slice(0,10)!==r.date||!r.description||!/^[-+]?\d+(\.\d+)?$/.test(r.value)||!/^[-+]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(raw[r.sourceRow-1][c]))
- let error=new Set([a,b,c]).size<3?'Choose three different columns.':invalid?'Check row '+invalid.sourceRow+'. Use YYYY-MM-DD, a description and a numeric value.':(k===0)!==(u===0)?'Use shares for vesting and currency for financial amounts.':''
+ let rows=raw.slice(1).map((r,i)=>({sourceRow:i+2,date:parseDay(r[a]),description:r[b],type:types[k],value:parseValue(r[c]),unit:units[u]}))
+ let invalid=rows.find(r=>!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!Number.isFinite(Date.parse(r.date))||new Date(r.date).toISOString().slice(0,10)!==r.date||!r.description)
+ let error=new Set([a,b,c]).size<3?'Choose three different columns.':invalid?'Check row '+invalid.sourceRow+'. Choose date order or use YYYY-MM-DD. Check description and number grouping.':(k===0)!==(u===0)?'Use shares for vesting and currency for financial amounts.':''
  out.innerHTML=error?'<p role=alert>'+error+'</p>':'<p>Normalized preview · '+rows.length+' rows · No changes to return totals</p><div class="scroll box"><table>'+rows.map(r=>'<tr><td>'+r.date+'</td><td>'+esc(r.description)+'</td><td>'+r.type+'</td><td>'+r.value+' '+r.unit+'</td></tr>').join('')+'</table></div>'
  modal.querySelector('.primary').disabled=!!error
  return error?null:rows
@@ -145,4 +142,84 @@ function approveMap(){
  if(!match&&target>=0)modal.insertAdjacentHTML('afterbegin','<p role=alert>Saved as extra evidence. This record does not cover the requested type, period or complete portal bundle.</p>')
 }
 </script>
-<script>modal.addEventListener("close",()=>{if(!modal.open){modal.replaceChildren();raw=[];seq++}});render()</script></html>
+<script>states.forEach(x=>Object.assign(x,{accepted:[],notes:[[],[],[]],follow:true}))
+for(const i of [1,2]){
+ const x=states[i]
+ x.follow=false
+ x.done=i===1?[0]:[0,1,2]
+ x.accepted=x.done.slice()
+ x.log=[[3,'Employer confirmation · Seeded review'],...x.done.map(j=>[j,'Verified · '+tasks[j]])]
+}
+function pending(x){return 3-x.done.length+Number(x.follow)}
+function listClients(){
+ modal.close()
+ nav.innerHTML='<div class=logo><i></i>Folio</div><div class=label>Practice</div>'+btn(ic('users')+'Client queue','listClients()','on')+btn(ic('files')+'Client intake','onboard()')+'<div class=label>Recent clients</div>'+clients.map((x,i)=>btn(avatar(i)+x,'change('+i+')')).join('')+'<div class=push></div>'+btn('Reset demo','resetDemo()')
+ let count=states.reduce((n,x)=>n+pending(x),0)
+ app.innerHTML=`<header><b>Practice / Client queue</b>${pill('Synthetic demo · v0.2','grey')}</header><article><div class=between><div><h1>Client queue</h1><p>AY 2026–27 · Historical examples · Vikram Kumar</p></div>${intake.started?resume():addBtn()}</div><div class="card pad between" style="margin-top:24px;background:#132b41;color:white">${[['Review cases',3],['Open actions',count],['Employer follow-ups',states.filter(x=>x.follow).length],['Reviewed',states.filter(x=>!pending(x)).length]].map(([k,n])=>'<div style="padding:5px 14px"><span style="color:#adccdb">'+k+'</span><div class=amount>'+n+'</div></div>').join('')}</div><div class=card><div class="between pad"><input class=white placeholder="Search clients" aria-label="Search clients" oninput="practiceRows()" id=search><select id=statusFilter aria-label="Filter cases" onchange="practiceRows()"><option>All cases</option><option>Follow-up</option><option>Reviewed</option><option>Intake</option><option>In review</option></select></div><div class=scroll><table><thead><tr><th>Client</th><th>Open actions</th><th>Status</th><th>Next step</th></tr></thead><tbody id=practice></tbody></table></div></div>${btn('Give feedback','feedback()','white')}</article>`
+ practiceRows()
+}
+function practiceRows(){
+ const names=intake.started?[...clients,intakeName]:clients
+ document.getElementById('practice').innerHTML=names.map((n,i)=>{
+ let x=states[i],st=!x?'Intake':x.follow?'Follow-up':pending(x)?'In review':'Reviewed'
+ if(!n.toLowerCase().includes(document.getElementById('search').value.toLowerCase())||statusFilter.selectedIndex&&statusFilter.value!==st)return ''
+ return '<tr onclick="'+(x?'change('+i+')':'onboard()')+'"><td>'+btn(n,'','teal')+'</td><td>'+(x?pending(x):'—')+'</td><td>'+pill(st,st==='Reviewed'?'':'warn')+'</td><td>'+(!x?'Resume intake':x.follow?'Check employer TDS':pending(x)?tasks[[0,1,2].find(j=>!x.done.includes(j))]:'View summary')+' →</td></tr>'
+ }).join('')||'<tr><td colspan=4>No matching cases</td></tr>'
+}
+function followup(){
+ show('Employer follow-up','<p>'+clients[client]+' · TDS difference ₹20,000</p><div class=box>Assigned to Vikram Kumar · '+(s.follow?'Awaiting employer confirmation':'Sample confirmation received')+'<p>Resolving this task leaves the draft credit unchanged. Verify the credit separately.</p></div>'+btn(s.follow?'Record sample confirmation':'Reopen follow-up','closeFollow()','primary'))
+}
+function closeFollow(){s.follow=!s.follow;s.log.unshift([3,s.follow?'Reopened employer follow-up':'Employer confirmation recorded · Sample']);go(page)}
+function notice(){return btn(ic('briefcase-business')+(s.follow?'Employer follow-up · ₹20,000 outstanding':'Employer follow-up · Resolved'),'followup()',s.follow?'warn':'teal')}
+function review(j,proposal=false){
+ let done=s.done.includes(j),accepted=s.accepted.includes(j)
+ let html='<p>'+clients[client]+' · '+names[fields[j]]+' · Draft '+money(v[fields[j]])+'</p><div class=papers>'+refs[j].map(paper).join('')+'</div>'
+ if(j===0)html+=notice()
+ if(j===2)html+='<div class=box><b>USD 500 gross · USD 50 withheld</b><p>Illustrative rate ₹'+(src[3]/500).toFixed(6)+' per USD · 15 Dec 2025 · Synthetic broker FX extract. Rounded display only.</p></div>'
+ if(done||accepted)html+='<div class=box>'+(done?pill('CA verified'):btn('Verify against evidence','decide('+j+',1)','primary'))+' '+btn('Reopen & undo','decide('+j+',2)','white')+'</div>'
+ else if(proposal)html+='<div class=box><h3>'+['Proposed credit · '+money(v[4])+' → '+money(src[5]),'Keep certificate value · '+money(v[2]),'Keep one dividend · '+money(v[3])][j]+'</h3><p>'+['Use the sample 26AS amount. The employer task has its own status.','Certificate exceeds AIS by ₹13,000. Record the discrepancy without changing income.','Both extracts refer to one payment. Record a matched observation.'][j]+'</p>'+btn('Reject','review('+j+')','white')+btn(j?'Record decision':'Apply correction','decide('+j+',0)','primary')+'</div>'
+ else html+=btn(ic('sparkles')+(j?'Review evidence':'Suggest a fix'),'review('+j+',true)','primary')
+ html+='<h3 style="margin-top:14px">Case notes · '+tasks[j]+'</h3>'+s.notes[j].map(q=>'<p>'+esc(q)+'</p>').join('')+ask(j)
+ show(tasks[j],html)
+}
+function decide(j,step){
+ if(step===0)s.accepted.push(j)
+ if(step===1&&s.accepted.includes(j))s.done.push(j)
+ if(step===2){s.accepted=s.accepted.filter(i=>i!==j);s.done=s.done.filter(i=>i!==j);if(!j)s.follow=true}
+ s.log.unshift([j,[j?'Decision recorded':'Correction applied','Verified','Reopened'][step]+' · '+tasks[j]+' · '+(!j?money(step===2?src[4]:src[5]):j===1?'Certificate retained · ₹13,000 difference':'Single payment matched')])
+ render();if(step===0)review(j);else modal.close()
+}
+function summary(){show('Review summary','<p>'+clients[client]+' · Income subtotal '+money(total)+' · TDS '+money(v[4])+'</p><div class=box>'+ (5-openTasks.length)+' of 5 fields verified · '+(pending(s)?'Review incomplete':'Review complete')+'</div>'+queue())}
+function parseValue(input){
+ let x=input.trim(),negative=/^\(.*\)$/.test(x)
+ if(negative)x=x.slice(1,-1).trim()
+ if(negative&&/^[+-]/.test(x)||!/^[-+]?(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d+)?$/.test(x))return ''
+ return (negative?'-':'')+x.replace(/,/g,'')
+}
+function parseDay(x){
+ if(/^\d{4}-\d{2}-\d{2}$/.test(x))return x
+ let m=x.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/)
+ if(!m||!dateOrder.selectedIndex)return ''
+ return [m[3],m[dateOrder.selectedIndex===1?2:1].padStart(2,'0'),m[dateOrder.selectedIndex].padStart(2,'0')].join('-')
+}
+const verifiedSources=new Set()
+function workpaper(){
+ let a=intake,missing=a.need.filter(i=>!a.got.includes(i)),ready=a.need.every(i=>verifiedSources.has(i)&&a.got.includes(i))
+ let checks=[1,2].filter(i=>a.got.includes(0)&&a.got.includes(i)).map(i=>{
+ let f=bucket[3].find(x=>x.target===i)
+ let result=f?(f.rows.length!==1||f.rows[0].unit!=='INR'?'Manual comparison needed':Number(f.rows[0].value)===[0,2800000,42000][i]?'Amount matches':'Amount differs · investigate'):'Amount matches'
+ if(result!=='Amount matches')ready=false
+ return '<p>'+sources[i][0]+' vs portal · '+result+'</p>'
+ }).join('')
+ show('Nisha Iyer · Working paper','<p>AY 2026–27 · Sample records only · '+(ready?'Checklist reviewed':'Review incomplete')+'</p>'+checks+a.need.map(i=>{
+ let file=bucket[3].find(x=>x.target===i)
+ let data=file?file.rows.map(r=>esc(r.date+' · '+r.description+' · '+r.value+' '+r.unit)).join('<br>'):['Salary ₹28,00,000 · Interest ₹42,000 · TDS ₹5,40,000','Salary ₹28,00,000','Interest ₹42,000','','Dividend USD 180'][i]
+ return '<div class=box><div class=between><h3>'+sources[i][0]+'</h3>'+(missing.includes(i)?pill('Missing','warn'):btn('Open source','inspectSource('+i+')','teal'))+'</div>'+(missing.includes(i)?'':'<p>'+data+'</p>'+btn(verifiedSources.has(i)?'Reopen verification':'Verify source','toggleVerify('+i+')','white'))+'</div>'
+ }).join('')+'<p>Repeated amounts are evidence for comparison. No tax or combined income calculated.</p>'+btn('Back to collection','onboard(2)','white')+btn('Save & close','finishIntake()','primary'))
+}
+function toggleVerify(i){if(verifiedSources.has(i))verifiedSources.delete(i);else verifiedSources.add(i);workpaper()}
+function taxpayer(){
+ let missing=intake.need.filter(i=>!intake.got.includes(i))
+ show('Taxpayer view · Nisha Iyer','<p>Sample request checklist · No messages or files are transmitted.</p>'+missing.map(i=>'<div class="between box"><b>'+sources[i].slice(1).join(', ')+'</b>'+(i===0?btn('Use sample bundle','collect(0)','white'):btn('Provide sample','custom(3,'+i+')','white'))+'</div>').join('')+(!missing.length?'All sample requests covered.':'')+btn('Return to CA','onboard()','teal'))
+}
+modal.addEventListener("close",()=>{if(!modal.open){if(document.getElementById('practice'))practiceRows();modal.replaceChildren();raw=[];seq++}});listClients()</script></html>
